@@ -57,10 +57,10 @@ const evaluateConditions = (conditions, operator = "AND") => {
   return operator === "OR" ? results.some(Boolean) : results.every(Boolean);
 };
 
-const updatePrefVisibility = (pref, document) => {
+const updatePrefVisibility = (pref, document, prefEl = null) => {
   const identifier = pref.id ?? pref.property;
   const targetId = identifier.replaceAll(".", "-");
-  const element = document.querySelector("#" + targetId);
+  const element = prefEl ?? document.querySelector("#" + targetId);
 
   if (element) {
     const shouldShow = evaluateConditions(pref.conditions, pref.operator || "OR");
@@ -73,16 +73,17 @@ const updatePrefVisibility = (pref, document) => {
  *
  * @param {object} pref - Mod preference that contains the conditional observers.
  * @param {Window} window - Window that preference is loaded in.
+ * @param {Element} [prefEl] - The preference's element, which may not be in the document yet.
  * @returns {object} Observer object used in listening.
  */
-export const setupPrefObserver = (pref, window) => {
+export const setupPrefObserver = (pref, window, prefEl = null) => {
   const document = window.document;
 
   const identifier = pref.id ?? pref.property;
   const targetId = identifier.replaceAll(".", "-");
 
   // Initially hide the element
-  const element = document.querySelector("#" + targetId);
+  const element = prefEl ?? document.querySelector("#" + targetId);
   if (element) {
     element.style.display = "none";
   }
@@ -108,7 +109,7 @@ export const setupPrefObserver = (pref, window) => {
   const observer = {
     observe: (_, topic, data) => {
       if (topic === "nsPref:changed" && propsToObserve.has(data)) {
-        updatePrefVisibility(pref, document);
+        updatePrefVisibility(pref, document, element);
       }
     },
   };
@@ -125,7 +126,7 @@ export const setupPrefObserver = (pref, window) => {
   });
 
   // Initial visibility check
-  updatePrefVisibility(pref, document);
+  updatePrefVisibility(pref, document, element);
 
   return observer;
 };
@@ -355,7 +356,7 @@ const applyPref = (pref, prefEl, manager, window) => {
   }
 
   if (pref.conditions) {
-    setupPrefObserver(pref, window);
+    setupPrefObserver(pref, window, prefEl);
   }
 };
 
