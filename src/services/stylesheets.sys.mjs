@@ -113,6 +113,10 @@ class StylesheetManager {
     for (const el of document.querySelectorAll(".sine-theme-strings, .sine-theme-styles")) {
       el.remove();
     }
+    // Remove the sheets an earlier rebuild adopted, so old values don't pile up and keep winning.
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
+      (sheet) => !sheet.sineThemeStyles
+    );
 
     for (const name of Object.keys(this.#modPrefs)) {
       const modPrefs = this.#modPrefs[name];
@@ -155,6 +159,7 @@ class StylesheetManager {
 
         const sheet = new document.defaultView.CSSStyleSheet();
         sheet.replaceSync(cssText);
+        sheet.sineThemeStyles = true;
         document.adoptedStyleSheets.push(sheet);
       }
     }
