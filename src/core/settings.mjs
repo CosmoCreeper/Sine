@@ -18,6 +18,18 @@ const manager = window.manager;
 delete window.manager;
 
 if (ucAPI.utils.fork === "zen") {
+  // Zen reuses open preferences tabs by calling gotoPref directly, after our
+  // initial hash handling has run and the native marketplace button is gone.
+  const gotoPref = window.gotoPref;
+  if (typeof gotoPref === "function") {
+    window.gotoPref = function (category, ...args) {
+      if (category === "paneZenMarketplace" || (!category && location.hash === "#zenMarketplace")) {
+        return gotoPref.call(this, "paneSineMods", ...args);
+      }
+      return gotoPref.call(this, category, ...args);
+    };
+  }
+
   document.querySelector("#category-zen-marketplace")?.remove();
   domUtils
     .waitForElm("#ZenMarketplaceCategory")
